@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Tracker de Peso • Mercè (50 años)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    background: linear-gradient(135deg, #0f0f1a 0%, #1a1a2e 50%, #16213e 100%);
+    min-height: 100vh;
+    color: #e2e8f0;
+    padding: 20px;
+  }
+  .container { max-width: 600px; margin: 0 auto; }
+  input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 2px; }
+
+  .header { text-align: center; margin-bottom: 20px; }
+  .header .subtitle { font-size: 11px; color: #4f46e5; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px; }
+  .header h1 { font-size: 26px; font-weight: 700; background: linear-gradient(90deg, #a5b4fc, #67e8f9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+  /* perfil */
+  .profile-card {
+    background: rgba(15, 25, 35, 0.7);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(99, 102, 241, 0.4);
+    border-radius: 28px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+  .profile-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #a5b4fc;
+    letter-spacing: 0.5px;
+    margin-bottom: 14px;
+  }
+  .profile-title span { font-size: 20px; }
+  .profile-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+  }
+  .profile-field {
+    flex: 1;
+    min-width: 130px;
+  }
+  .profile-field label {
+    font-size: 11px;
+    color: #7e8aa2;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .profile-field input {
+    width: 100%;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 18px;
+    padding: 10px 14px;
+    color: white;
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+    font-weight: 500;
+    outline: none;
+    transition: 0.2s;
+  }
+  .profile-field input:focus {
+    border-color: #6366f1;
+    background: rgba(99,102,241,0.1);
+  }
+  .profile-save-btn {
+    background: linear-gradient(95deg, #4f46e5, #6366f1);
+    border: none;
+    border-radius: 40px;
+    padding: 10px 20px;
+    font-weight: 600;
+    font-size: 13px;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.2s;
+  }
+  .profile-save-btn:hover { opacity: 0.9; transform: scale(0.98); }
+  .profile-reset {
+    background: none;
+    border: 1px solid #475569;
+    border-radius: 40px;
+    padding: 9px 16px;
+    color: #94a3b8;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .profile-reset:hover { background: #1e293b; color: #cbd5e1; }
+  .inline-badge {
+    font-size: 10px;
+    background: rgba(34,211,238,0.2);
+    border-radius: 30px;
+    padding: 4px 10px;
+    color: #67e8f9;
+    margin-left: 10px;
+    white-space: nowrap;
+  }
+  .sync-status { text-align: center; font-size: 11px; margin-bottom: 16px; padding: 6px 12px; border-radius: 20px; display: inline-block; }
+  .sync-ok { background: rgba(74,222,128,0.1); color: #4ade80; border: 1px solid rgba(74,222,128,0.2); }
+  .sync-loading { background: rgba(250,204,21,0.1); color: #facc15; border: 1px solid rgba(250,204,21,0.2); }
+  .sync-error { background: rgba(248,113,113,0.1); color: #f87171; border: 1px solid rgba(248,113,113,0.2); }
+  .sync-wrap { text-align: center; margin-bottom: 8px; }
+
+  .tabs { display: flex; justify-content: center; gap: 4px; margin-bottom: 20px; background: rgba(255,255,255,0.03); border-radius: 24px; padding: 4px; }
+  .tab-btn { background: none; border: none; cursor: pointer; padding: 8px 14px; border-radius: 20px; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; transition: all 0.2s; color: #94a3b8; }
+  .tab-btn.active { background: rgba(99,102,241,0.3); color: #a5b4fc; }
+  .tab-btn:hover:not(.active) { color: #cbd5e1; }
+  .card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+  .card-indigo { background: rgba(99,102,241,0.08); border-color: rgba(99,102,241,0.2); }
+  .card-cyan { background: rgba(34,211,238,0.05); border-color: rgba(34,211,238,0.15); }
+  .card-green { background: rgba(74,222,128,0.04); border-color: rgba(74,222,128,0.15); }
+  .metrics-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .metric-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 14px; text-align: center; }
+  .metric-val { font-family: 'Space Mono', monospace; font-size: 18px; font-weight: 700; }
+  .metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: #64748b; margin-top: 4px; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; }
+  .progress-labels { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 8px; }
+  .progress-track { background: rgba(255,255,255,0.08); border-radius: 8px; height: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #22d3ee); border-radius: 8px; transition: width 0.5s; }
+  .section-title { font-size: 12px; color: #64748b; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+  .history-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 13px; }
+  .history-date { color: #94a3b8; }
+  .history-weight { font-family: 'Space Mono', monospace; }
+  label { font-size: 12px; color: #64748b; display: block; margin-bottom: 6px; letter-spacing: 1px; text-transform: uppercase; }
+  input[type=date], input[type=number] {
+    width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px; padding: 10px 14px; color: #e2e8f0; font-size: 15px; outline: none;
+    font-family: 'DM Sans', sans-serif; margin-bottom: 16px;
+  }
+  input[type=number] { font-family: 'Space Mono', monospace; font-size: 20px; }
+  .btn-primary { width: 100%; background: linear-gradient(90deg, #6366f1, #4f46e5); color: white; border: none; border-radius: 10px; padding: 12px; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 14px; cursor: pointer; transition: opacity 0.2s; }
+  .btn-primary:hover { opacity: 0.9; }
+  .meal-card { background: rgba(99,102,241,0.06); border: 1px solid rgba(99,102,241,0.15); border-radius: 12px; padding: 14px; margin-bottom: 10px; }
+  .meal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .meal-name { font-weight: 600; font-size: 14px; }
+  .meal-food { font-size: 13px; color: #94a3b8; padding-left: 8px; line-height: 1.8; }
+  .ex-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; display: flex; align-items: center; gap: 14px; }
+  .ex-icon { font-size: 28px; width: 36px; text-align: center; }
+  .ex-info { flex: 1; }
+  .ex-day-row { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+  .ex-day { font-weight: 700; font-size: 13px; }
+  .ex-detail { font-size: 13px; color: #94a3b8; }
+  .ex-duration { font-size: 12px; color: #475569; white-space: nowrap; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  .footer { text-align: center; margin-top: 16px; font-size: 11px; color: #1e293b; }
+  .loading-overlay { text-align: center; padding: 40px; color: #64748b; font-size: 14px; }
+  @media (max-width: 480px) {
+    .profile-grid { flex-direction: column; align-items: stretch; }
+    .profile-save-btn { justify-content: center; }
+    .inline-badge { margin-left: 0; margin-top: 6px; display: inline-block; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="subtitle">✨ bienvenida, Mercè · vitalidad a los 50 ✨</div>
+    <h1>Tracker de Peso</h1>
+  </div>
+
+  <!-- SECCIÓN DE BIENVENIDA + PESO INICIAL Y ALTURA -->
+  <div class="profile-card" id="profileCard">
+    <div class="profile-title">
+      <span>🌿</span> Tus datos de partida
+      <span class="inline-badge" id="profileHint">edita tu punto de partida</span>
+    </div>
+    <div class="profile-grid">
+      <div class="profile-field">
+        <label>📆 Peso inicial (kg)</label>
+        <input type="number" step="0.1" id="initialWeightInput" placeholder="ej: 94.1">
+      </div>
+      <div class="profile-field">
+        <label>📏 Altura (metros)</label>
+        <input type="number" step="0.01" id="heightInput" placeholder="ej: 1.68">
+      </div>
+      <div class="profile-field" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+        <button class="profile-save-btn" id="saveProfileBtn">💾 Guardar mis datos</button>
+        <button class="profile-reset" id="resetProfileBtn">↺ Valores por defecto</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sync-wrap">
+    <span class="sync-status sync-loading" id="sync-status">⏳ Conectando con la nube...</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('dashboard', event)">📊 Progreso</button>
+    <button class="tab-btn" onclick="switchTab('log', event)">✏️ Registrar</button>
+    <button class="tab-btn" onclick="switchTab('food', event)">🥗 Dieta +50</button>
+    <button class="tab-btn" onclick="switchTab('exercise', event)">🧘 Ejercicio +50</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="tab-content active">
+    <div id="dashboard-content"><div class="loading-overlay">Cargando datos...</div></div>
+  </div>
+
+  <!-- LOG -->
+  <div id="tab-log" class="tab-content">
+    <div class="card">
+      <div style="font-size:14px;color:#94a3b8;margin-bottom:20px">Registra tu peso de hoy</div>
+      <label>Fecha</label>
+      <input type="date" id="log-date">
+      <label>Peso (kg)</label>
+      <input type="number" id="log-weight" step="0.05" placeholder="ej: 92.3">
+      <button class="btn-primary" id="save-btn" onclick="addEntry()">Guardar registro</button>
+      <div class="hint">💡 Pésate cada mañana, en ayunas, misma báscula</div>
+    </div>
+  </div>
+
+  <!-- FOOD adaptado a mujer 50 años (más calcio, proteína magra, omega-3, control de sodio) -->
+  <div id="tab-food" class="tab-content">
+    <div class="card card-indigo" id="calorieTargetCard">
+      <div style="font-size:13px;color:#a5b4fc;margin-bottom:4px">🎯 Objetivo calórico diario (déficit saludable)</div>
+      <div style="font-family:'Space Mono';font-size:24px;font-weight:700" id="kcalTargetDisplay">~1.650 kcal</div>
+      <div style="font-size:12px;color:#64748b;margin-top:4px">Prioriza proteína, calcio y fibra. Ajustado para mujer de 50 años.</div>
+    </div>
+    <div id="meal-list"></div>
+    <div class="card" style="margin-top:8px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px">💜 Recomendaciones especiales para tu edad</div>
+      <div style="font-size:13px;color:#facc15;padding-left:8px;line-height:2">
+        ✓ Aumenta calcio (lácteos desnatados, sésamo, brócoli) y vitamina D.<br>
+        ✓ Pescado azul 2-3 veces/semana (salmón, sardinas) → omega-3 antiinflamatorio.<br>
+        ✓ Reduce sal y ultraprocesados (cuida tensión).<br>
+        ✓ Hidratación activa + infusiones digestivas.
+      </div>
+    </div>
+  </div>
+
+  <!-- EXERCISE adaptado a 50 años: movilidad, fuerza funcional, descanso activo, suelo pélvico -->
+  <div id="tab-exercise" class="tab-content">
+    <div class="card card-cyan">
+      <div style="font-size:13px;color:#67e8f9;margin-bottom:4px">🏵️ Entrenamiento para mujer activa (50+)</div>
+      <div style="font-size:13px;color:#94a3b8;line-height:1.8">
+        Enfócate en <strong>movilidad articular, fuerza funcional, equilibrio y suelo pélvico</strong>. Progresión suave, escucha a tu cuerpo.
+      </div>
+    </div>
+    <div id="exercise-list"></div>
+    <div class="card card-green" style="margin-top:8px">
+      <div style="font-size:13px;font-weight:600;color:#4ade80;margin-bottom:8px">✨ Consejos clave para sentirte fuerte</div>
+      <div style="font-size:13px;color:#94a3b8;line-height:2">
+        → Incluye 10-15 min de estiramientos y respiración al terminar.<br>
+        → Trabaja la propiocepción (equilibrio) para prevenir caídas.<br>
+        → Los ejercicios de suelo pélvico (hipopresivos o Kegel) 3 veces/semana.<br>
+        → Descanso activo: paseos suaves y estiramientos lumbares.
+      </div>
+    </div>
+  </div>
+
+  <div class="footer" id="footerMeta">Inicio: -- kg · Meta: 85 kg · Altura: -- m</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, doc, setDoc, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// Firebase config
+const firebaseConfig = {
+  apiKey: "AIzaSyBUKX2GiIXXjpHCu0RbYQIYTurBg0c3kHE",
+  authDomain: "tracker-de-peso.firebaseapp.com",
+  projectId: "tracker-de-peso",
+  storageBucket: "tracker-de-peso.firebasestorage.app",
+  messagingSenderId: "1027197626738",
+  appId: "1:1027197626738:web:70d5fc4a206c9f6fa255eb"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const COLLECTION = "peso";
+
+// valores por defecto
+const DEFAULT_START = 94.1;
+const DEFAULT_HEIGHT = 1.68;
+const DEFAULT_GOAL = 85;
+
+let userStartWeight = DEFAULT_START;
+let userHeight = DEFAULT_HEIGHT;
+
+const INITIAL_ENTRIES = [
+  { date: "2026-03-10", weight: 94.1 }, { date: "2026-03-11", weight: 93.7 },
+  { date: "2026-03-12", weight: 93.2 }, { date: "2026-03-13", weight: 93.1 },
+  { date: "2026-03-14", weight: 92.9 }, { date: "2026-03-15", weight: 93.0 },
+  { date: "2026-03-16", weight: 93.35 }, { date: "2026-03-17", weight: 93.0 },
+  { date: "2026-03-18", weight: 93.0 }, { date: "2026-03-19", weight: 92.65 },
+  { date: "2026-03-20", weight: 92.35 },
+];
+
+// DIETA adaptada 50+ (proteína magra, calcio, verduras, semillas)
+const MEALS = [
+  { meal: "🌅 Desayuno", foods: ["Café/té sin azúcar + leche o bebida enriquecida", "Tostada integral con aguacate o pavo", "Puñado de nueces o yogur griego 0%"], kcal: 380 },
+  { meal: "☕ Media mañana", foods: ["Fruta de temporada + 5-6 almendras", "Requesón 0% o batido de proteína vegetal"], kcal: 160 },
+  { meal: "🍽️ Comida", foods: ["Proteína magra (pollo, pescado blanco, legumbres)", "Quinoa o arroz integral + verduras al vapor", "Aceite de oliva virgen y una cucharada de semillas de sésamo/lino"], kcal: 550 },
+  { meal: "🍎 Merienda", foods: ["Infusión digestiva + 2 nueces", "Yogur natural con canela y fresas"], kcal: 140 },
+  { meal: "🌙 Cena", foods: ["Pescado azul o huevos revueltos", "Ensalada variada con espinacas, tomate y tofu", "Calabacín asado o crema de calabaza"], kcal: 420 },
+];
+
+// EJERCICIO adaptado a mujer 50 años: movilidad, fuerza moderada, Kegel, equilibrio
+const EXERCISE = [
+  { day: "Lun", type: "Fuerza funcional", detail: "Sentadillas con apoyo, peso muerto suave (bandas), press de hombros ligero", duration: "30 min", icon: "🏋️‍♀️", color: "#a5b4fc", bg: "rgba(99,102,241,0.2)" },
+  { day: "Mar", type: "Cardio y suelo pélvico", detail: "Caminata rápida 30' + 10' ejercicios hipopresivos/Kegel", duration: "40 min", icon: "🚶‍♀️", color: "#67e8f9", bg: "rgba(34,211,238,0.15)" },
+  { day: "Mié", type: "Movilidad + equilibrio", detail: "Movilidad articular (hombros, cadera) y ejercicios de propiocepción (talón-punta)", duration: "25 min", icon: "🧘", color: "#a5b4fc", bg: "rgba(99,102,241,0.2)" },
+  { day: "Jue", type: "Fuerza tren inferior", detail: "Puente de glúteos, subidas a step, elevaciones laterales de pierna", duration: "30 min", icon: "🦵", color: "#67e8f9", bg: "rgba(34,211,238,0.15)" },
+  { day: "Vie", type: "Cardio suave + core", detail: "Bicicleta estática o elíptica 25' + plancha modificada y abdominales hipopresivos", duration: "35 min", icon: "🚴‍♀️", color: "#a5b4fc", bg: "rgba(99,102,241,0.2)" },
+  { day: "Sáb", type: "Activo al aire libre", detail: "Senderismo, baile suave o natación. Disfruta y cuida articulaciones.", duration: "45-60 min", icon: "🌿", color: "#4ade80", bg: "rgba(74,222,128,0.15)" },
+  { day: "Dom", type: "Descanso activo", detail: "Estiramientos suaves + respiración diafragmática y paseo de 20 min", duration: "20 min", icon: "😌", color: "#64748b", bg: "rgba(100,116,139,0.2)" },
+];
+
+// helpers
+function bmi(w) { return (w / (userHeight * userHeight)).toFixed(1); }
+function bmiLabel(b) { return b < 18.5 ? "Bajo peso" : b < 25 ? "Saludable" : b < 30 ? "Sobrepeso" : "Obesidad I"; }
+function bmiColor(b) { return b < 25 ? "#4ade80" : b < 30 ? "#facc15" : "#f87171"; }
+
+function setStatus(msg, type) {
+  const el = document.getElementById("sync-status");
+  if (el) { el.textContent = msg; el.className = "sync-status sync-" + type; }
+}
+
+async function loadEntries() {
+  const snap = await getDocs(collection(db, COLLECTION));
+  return snap.docs.map(d => d.data()).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+async function seedIfEmpty() {
+  const entries = await loadEntries();
+  if (entries.length === 0) {
+    for (const e of INITIAL_ENTRIES) await setDoc(doc(db, COLLECTION, e.date), e);
+    return await loadEntries();
+  }
+  return entries;
+}
+
+function renderDashboard(entries) {
+  if (!entries.length) return;
+  const latest = entries[entries.length - 1];
+  const start = userStartWeight;
+  const goal = DEFAULT_GOAL;
+  const lost = (start - latest.weight).toFixed(1);
+  const toGo = (latest.weight - goal).toFixed(1);
+  let pct = 0;
+  if (start !== goal) pct = Math.min(100, Math.max(0, ((start - latest.weight) / (start - goal)) * 100));
+  const b = parseFloat(bmi(latest.weight));
+  const chartSvg = buildChart(entries, start, goal);
+  const historyHtml = buildHistory(entries);
+  
+  document.getElementById("dashboard-content").innerHTML = `
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="metric-val" style="color:#a5b4fc">${latest.weight} kg</div><div class="metric-label">Peso actual</div></div>
+      <div class="metric-card"><div class="metric-val" style="color:${parseFloat(lost) >= 0 ? '#4ade80' : '#f87171'}">${parseFloat(lost) >= 0 ? '-' : '+'}${Math.abs(lost)} kg</div><div class="metric-label">Desde inicio</div></div>
+      <div class="metric-card"><div class="metric-val" style="color:${parseFloat(toGo) > 0 ? '#facc15' : '#4ade80'}">${parseFloat(toGo) > 0 ? toGo + ' kg' : '✓'}</div><div class="metric-label">Para meta 85kg</div></div>
+    </div>
+    <div class="card"><div class="progress-labels"><span>Inicio: ${start.toFixed(1)} kg</span><span style="color:#a5b4fc">${pct.toFixed(1)}% completado</span><span>Meta: ${goal} kg</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div></div>
+    <div class="card"><div style="display:flex;justify-content:space-between"><div><div class="metric-label">Índice de Masa Corporal</div><div class="metric-val" style="font-size:28px;color:${bmiColor(b)}">${bmi(latest.weight)}</div></div><span class="badge" style="background:${bmiColor(b)}22;color:${bmiColor(b)}">${bmiLabel(b)}</span></div><div style="margin-top:12px;font-size:12px;color:#64748b">IMC saludable 18.5–24.9 · A ${goal} kg tu IMC sería ${(goal / (userHeight*userHeight)).toFixed(1)}</div></div>
+    <div class="card"><div class="section-title">Evolución del peso</div>${chartSvg}</div>
+    <div class="card"><div class="section-title">Últimos registros</div>${historyHtml}</div>
+  `;
+}
+
+function buildChart(entries, startWeight, goalWeight) {
+  const pad = { t: 10, r: 20, b: 30, l: 38 }; const W = 420, H = 170;
+  const iW = W - pad.l - pad.r; const iH = H - pad.t - pad.b;
+  const weights = entries.map(e => e.weight);
+  const minW = Math.min(...weights, goalWeight, startWeight) - 1;
+  const maxW = Math.max(...weights, startWeight) + 1;
+  const toX = i => pad.l + (i / Math.max(entries.length - 1, 1)) * iW;
+  const toY = w => pad.t + ((maxW - w) / (maxW - minW)) * iH;
+  const goalY = toY(goalWeight);
+  const pts = entries.map((e, i) => `${toX(i)},${toY(e.weight)}`).join(" ");
+  let html = `<defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#6366f1" stop-opacity="0.3"/><stop offset="100%" stop-color="#6366f1" stop-opacity="0"/></linearGradient></defs>`;
+  [0, 0.25, 0.5, 0.75, 1].forEach(f => { const y = pad.t + f * iH; const w = maxW - f * (maxW - minW); html += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="#1e293b" stroke-width="1"/><text x="${pad.l - 4}" y="${y + 3}" fill="#475569" font-size="8" text-anchor="end">${w.toFixed(0)}</text>`; });
+  html += `<line x1="${pad.l}" y1="${goalY}" x2="${W - pad.r}" y2="${goalY}" stroke="#4ade80" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/><text x="${W - pad.r + 4}" y="${goalY + 4}" fill="#4ade80" font-size="9">meta 85kg</text>`;
+  html += `<polygon points="${pad.l},${pad.t + iH} ${pts} ${W - pad.r},${pad.t + iH}" fill="url(#ag)"/>`;
+  html += `<polyline points="${pts}" fill="none" stroke="#6366f1" stroke-width="2.5"/>`;
+  entries.forEach((e,i) => html += `<circle cx="${toX(i)}" cy="${toY(e.weight)}" r="4" fill="#6366f1" stroke="#1e293b" stroke-width="2"/>`);
+  if(entries.length) { html += `<text x="${toX(0)}" y="${H-2}" fill="#475569" font-size="8" text-anchor="middle">${entries[0].date.slice(5)}</text><text x="${toX(entries.length-1)}" y="${H-2}" fill="#475569" font-size="8" text-anchor="middle">${entries[entries.length-1].date.slice(5)}</text>`; }
+  return `<svg width="100%" viewBox="0 0 ${W} ${H}" style="overflow:visible">${html}</svg>`;
+}
+
+function buildHistory(entries) {
+  const sorted = [...entries].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+  const allSorted = [...entries].sort((a,b)=>a.date.localeCompare(b.date));
+  return sorted.map(e => {
+    const idx = allSorted.findIndex(s => s.date === e.date);
+    const prev = idx > 0 ? allSorted[idx-1] : null;
+    const diff = prev ? (e.weight - prev.weight).toFixed(2) : null;
+    const diffHtml = diff ? `<span style="font-size:12px;color:${parseFloat(diff) <= 0 ? '#4ade80' : '#f87171'}">${parseFloat(diff) <= 0 ? '▼' : '▲'} ${Math.abs(diff)} kg</span>` : `<span style="font-size:11px;color:#4f46e5">inicio</span>`;
+    return `<div class="history-row"><span class="history-date">${e.date}</span><span class="history-weight">${e.weight} kg</span>${diffHtml}</div>`;
+  }).join("");
+}
+
+function renderMeals() {
+  document.getElementById("meal-list").innerHTML = MEALS.map(m => `<div class="meal-card"><div class="meal-header"><span class="meal-name">${m.meal}</span><span class="badge" style="background:rgba(99,102,241,0.2);color:#a5b4fc">~${m.kcal} kcal</span></div>${m.foods.map(f => `<div class="meal-food">· ${f}</div>`).join("")}</div>`).join("");
+}
+
+function renderExercise() {
+  document.getElementById("exercise-list").innerHTML = EXERCISE.map(ex => `<div class="ex-card"><div class="ex-icon">${ex.icon}</div><div class="ex-info"><div class="ex-day-row"><span class="ex
